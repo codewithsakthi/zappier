@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  connections Connection[]
+  workflows   Workflow[]
+}
+
+model Connection {
+  id           String   @id @default(uuid())
+  userId       String
+  appName      String   // e.g. "slack", "google-sheets"
+  credentials  String   // JSON containing tokens/keys
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, appName])
+}
+
+model Workflow {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  state     String   @default("inactive") // active, inactive
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  steps      WorkflowStep[]
+  executions Execution[]
+}
+
+model WorkflowStep {
+  id          String   @id @default(uuid())
+  workflowId  String
+  type        String   // "trigger", "action"
+  actionId    String   // e.g. "webhook", "slack-message"
+  config      String   // JSON config for this step
+  nextStepId  String?  // ID of the next step to execute
+  createdAt   DateTime @default(now())
+
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model Execution {
+  id          String   @id @default(uuid())
+  workflowId  String
+  status      String   @default("running") // running, success, failed
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  logs        Log[]
+}
+
+model Log {
+  id          String   @id @default(uuid())
+  executionId String
+  stepId      String
+  status      String   // success, failed
+  message     String
+  stepData    String?  // Any output/input data as JSON
+  createdAt   DateTime @default(now())
+
+  execution   Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+}

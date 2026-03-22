@@ -1,0 +1,11 @@
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npx prisma generate
+RUN npm run build
+
+ENV NODE_ENV production
+# We use tsx to run the worker in production for simplicity, but ideally we'd compile it
+CMD ["npx", "tsx", "src/worker/index.ts"]

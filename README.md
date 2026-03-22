@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zapier-like Automation Platform
 
-## Getting Started
+A complete production-ready automation platform.
 
-First, run the development server:
+## Features
+- **Authentication**: JWT-based login/signup system.
+- **Workflow Builder**: Connect triggers (like Webhooks) to actions (like HTTP Requests, Emails).
+- **Integrations Framework**: Easily pluggable architecture to add new apps.
+- **Background Execution**: Reliable, asynchronous worker system managed by BullMQ and Redis.
+- **Execution History**: View step-by-step logs of your workflows.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Prerequisites
+- Docker & Docker Compose
+- Node.js 20+
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Development
+1. **Environment Variables**: Rename `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. **Start Services**: Start PostgreSQL and Redis:
+   ```bash
+   docker-compose up -d
+   ```
+3. **Database Setup**: Apply the Prisma schema:
+   ```bash
+   npm install
+   npx prisma generate
+   npx prisma db push
+   ```
+4. **Run the Next.js Web App**:
+   ```bash
+   npm run dev
+   ```
+5. **Run the Background Worker**:
+   ```bash
+   npm run worker
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production Deployment (Docker)
+1. Build the Web App: `docker build -t zapier-web -f Dockerfile.web .`
+2. Build the Worker: `docker build -t zapier-worker -f Dockerfile.worker .`
+3. Ensure `.env` contains the correct production `DATABASE_URL` and `REDIS_URL`.
